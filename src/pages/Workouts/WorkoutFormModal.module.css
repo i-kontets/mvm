@@ -1,0 +1,80 @@
+.exercisePicker {
+  display: grid;
+  gap: 10px;
+}
+
+.exerciseField {
+  display: grid;
+  gap: 6px;
+}
+
+.pickerLabel,
+.pickerHeading {
+  color: #546157;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.pickerHeading {
+  margin: 2px 0 -3px;
+}
+
+.categoryTabs {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+
+.categoryTabs::-webkit-scrollbar {
+  display: none;
+}
+
+.categoryTab {
+  flex: 0 0 auto;
+  border: 1px solid #dfe7dc;
+  border-radius: 999px;
+  background: #fff;
+  padding: 8px 11px;
+  color: #59645c;
+  font: 800 12px inherit;
+  cursor: pointer;
+}
+
+.categoryTab[aria-pressed='true'] {
+  border-color: #9aff62;
+  background: #edffe4;
+  color: #244d19;
+}
+
+.exerciseOptions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.exerciseOption {
+  min-height: 52px;
+  border: 1px solid #dfe7dc;
+  border-radius: 10px;
+  background: #fff;
+  padding: 9px 10px;
+  color: #334037;
+  font: 800 13px/1.35 inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.exerciseOption[aria-pressed='true'] {
+  border-color: #79c65b;
+  background: #effae9;
+  color: #245719;
+  box-shadow: inset 0 0 0 1px #9add79;
+}
+
+@media (max-width: 380px) {
+  .exerciseOptions {
+    grid-template-columns: 1fr;
+  }
+}

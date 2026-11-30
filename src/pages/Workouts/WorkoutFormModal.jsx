@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { todayString } from '../../lib/date.js';
+import styles from './WorkoutFormModal.module.css';
 
 const gymExercises = [
   'シーテッドレッグプレス',
@@ -11,6 +12,14 @@ const gymExercises = [
   'シーテッドロー',
   'アブドミナルクランチ',
   'バックエクステンション',
+];
+
+const exerciseCategories = [
+  { id: 'legs', label: '脚', exercises: ['シーテッドレッグプレス', 'レッグエクステンション', 'シーテッドレッグカール'] },
+  { id: 'chest', label: '胸', exercises: ['チェストプレス'] },
+  { id: 'shoulders', label: '肩', exercises: ['ショルダープレス'] },
+  { id: 'back', label: '背中', exercises: ['ラットプルダウン', 'シーテッドロー'] },
+  { id: 'core', label: '体幹', exercises: ['アブドミナルクランチ', 'バックエクステンション'] },
 ];
 
 // 場所・種目に応じて入力内容を切り替える
@@ -26,6 +35,7 @@ export default function WorkoutFormModal({
   const [exercise, setExercise] = useState(editingWorkout?.exercise || gymExercises[0]);
   const [isBodyweight, setIsBodyweight] = useState(editingWorkout?.weight_mode === 'bodyweight');
   const [recordType, setRecordType] = useState(editingWorkout?.record_type || 'strength');
+  const [selectedCategory, setSelectedCategory] = useState('all');
 
   // 有酸素は種目を選ばず、時間だけを記録する。
   const isCardio = recordType === 'cardio';
@@ -38,6 +48,7 @@ export default function WorkoutFormModal({
     setExercise(nextExercise);
     setIsBodyweight(editingWorkout?.weight_mode === 'bodyweight');
     setRecordType(editingWorkout?.record_type || 'strength');
+    setSelectedCategory('all');
   }, [editingWorkout]);
 
   // 場所変更時に、前の場所の種目を入力欄へ残さない。
@@ -95,13 +106,19 @@ export default function WorkoutFormModal({
         {isCardio ? (
           <input type="hidden" name="exercise" value="有酸素運動" />
         ) : (
-          <label>
-            種目
-            {trainingPlace === 'gym' ? (
-              <select name="exercise" value={exercise} onChange={handleExerciseChange}>
-                {gymExercises.map(item => <option value={item} key={item}>{item}</option>)}
-              </select>
-            ) : (
+          trainingPlace === 'gym' ? (
+            <div className={styles.exerciseField}>
+              <span className={styles.pickerLabel}>種目</span>
+              <GymExercisePicker
+                exercise={exercise}
+                selectedCategory={selectedCategory}
+                onCategoryChange={setSelectedCategory}
+                onExerciseChange={setExercise}
+              />
+            </div>
+          ) : (
+            <label>
+              種目
               <input
                 name="exercise"
                 list="exercise-names"
@@ -111,8 +128,8 @@ export default function WorkoutFormModal({
                 required
                 autoFocus
               />
-            )}
-          </label>
+            </label>
+          )
         )}
 
         {isCardio ? (
@@ -195,6 +212,53 @@ export default function WorkoutFormModal({
           {editingWorkout ? '変更を保存する' : '登録する'} <span>→</span>
         </button>
       </form>
+    </div>
+  );
+}
+
+// 部位ごとに選ぶことで、長いプルダウンを探す手間と選び間違いを減らす。
+function GymExercisePicker({
+  exercise,
+  selectedCategory,
+  onCategoryChange,
+  onExerciseChange,
+}) {
+  const categories = [
+    ...exerciseCategories,
+    { id: 'all', label: 'すべて', exercises: gymExercises },
+  ];
+  const activeCategory = categories.find(category => category.id === selectedCategory) || categories[0];
+
+  return (
+    <div className={styles.exercisePicker}>
+      <input type="hidden" name="exercise" value={exercise} />
+      <div className={styles.categoryTabs} role="group" aria-label="種目の部位を選択">
+        {categories.map(category => (
+          <button
+            className={styles.categoryTab}
+            type="button"
+            key={category.id}
+            aria-pressed={category.id === activeCategory.id}
+            onClick={() => onCategoryChange(category.id)}
+          >
+            {category.label}
+          </button>
+        ))}
+      </div>
+      <p className={styles.pickerHeading}>{activeCategory.label}の種目</p>
+      <div className={styles.exerciseOptions} role="group" aria-label={`${activeCategory.label}の種目`}>
+        {activeCategory.exercises.map(item => (
+          <button
+            className={styles.exerciseOption}
+            type="button"
+            key={item}
+            aria-pressed={item === exercise}
+            onClick={() => onExerciseChange(item)}
+          >
+            {item}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
